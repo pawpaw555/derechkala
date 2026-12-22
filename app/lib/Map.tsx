@@ -1167,7 +1167,10 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
           {pickPoint ? "לחצו על תחנה, או על כל מקום במפה." : "לחצו על שם או על נקודה לפרטים."}
         </span>
       </div>
-      <div style={{ position: "relative" }}>
+      {/* isolation: ליפט נותן לפקדים שלו z-index 1000, ובלי הקשר ערימה
+          משלה המפה התחרתה ברשימות התוצאות שמעליה (100 ו-500) וניצחה:
+          לחיצה על תוצאה נפלה על כפתור הזום. נמדד 22.12.2026. */}
+      <div style={{ position: "relative", isolation: "isolate" }}>
         {/* הגובה הוא משתנה כדי שעמוד המפה יוכל להגדיל אותו במסך רחב בלי
             לשנות את המפה הקטנה שבעמוד התחנה. ברירת המחדל זהה לקודם. */}
         <div ref={containerRef} style={{ width: "100%", height: "var(--map-h, 350px)" }} />
