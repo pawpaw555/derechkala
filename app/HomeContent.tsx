@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
 import dynamic from "next/dynamic";
+import MapLoading from "./lib/MapLoading";
 import { findRoute, findRouteByArrival, isNoService, Station, STATIONS, JUNCTION, Landmark, getNextDepartures, normalizeHebrew, stationLabel, findNearestStation, hhmm, SERVICE_FIRST_MINS, FRIDAY_LAST_MINS, SATURDAY_NIGHT_FIRST_MINS, PEAK_WINDOWS, PEAK_FREQ_MINS, BASE_FREQ_MINS, LINE_LENGTH_KM, FARE_ANSWER, SURCHARGE_ANSWER, JUNCTION_WAIT_MINS, pickerDefaults, dateForDay, dayLabel, dayOptions } from "./lib/data";
 import { searchCombined, PlaceHit, SearchResults } from "./lib/places";
 import HiddenCountNote from "./lib/HiddenCountNote";
@@ -11,7 +12,7 @@ import GeoPicks from "./lib/GeoPicks";
 import NearestStationFinder from "./lib/NearestStationFinder";
 import TimeChoice, { TimeChoiceValue } from "./lib/TimeChoice";
 
-const Map = dynamic(() => import("./lib/Map"), { ssr: false });
+const Map = dynamic(() => import("./lib/Map"), { ssr: false, loading: () => <MapLoading /> });
 
 // פסקת השעות ושלוש תשובות בשאלות הנפוצות החזיקו את לוח הזמנים ככתב.
 // המקף כאן הוא מקף רגיל ולא קו מפריד, כמו בטקסט שהיה כאן קודם — עמוד

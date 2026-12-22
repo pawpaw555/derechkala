@@ -14,7 +14,8 @@ import NearestStationFinder from "../../lib/NearestStationFinder";
 import TimeChoice, { TimeChoiceValue } from "../../lib/TimeChoice";
 import RadioPills from "../../lib/RadioPills";
 import dynamic from "next/dynamic";
-const Map = dynamic(() => import("../../lib/Map"), { ssr: false });
+import MapLoading from "../../lib/MapLoading";
+const Map = dynamic(() => import("../../lib/Map"), { ssr: false, loading: () => <MapLoading /> });
 
 type Props = {
   stationName: string;

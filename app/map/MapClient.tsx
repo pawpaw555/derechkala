@@ -1,11 +1,12 @@
 "use client";
 import dynamic from "next/dynamic";
+import MapLoading from "../lib/MapLoading";
 import { STATIONS } from "../lib/data";
 import { useTheme } from "../lib/useTheme";
 import { useNearestStation } from "../lib/useNearestStation";
 import NearestStationFinder from "../lib/NearestStationFinder";
 
-const Map = dynamic(() => import("../lib/Map"), { ssr: false });
+const Map = dynamic(() => import("../lib/Map"), { ssr: false, loading: () => <MapLoading pickPoint /> });
 
 export default function MapClient() {
   const { t } = useTheme();
