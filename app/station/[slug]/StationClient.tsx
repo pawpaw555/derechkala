@@ -404,7 +404,7 @@ const content = STATION_CONTENT[stationName];
               בלי קבוצה ובלי תווית. אותו רכיב לשניהם. */}
           <div style={{ marginBottom: 12 }}>
             <RadioPills<"from" | "to">
-              label={`כיוון הנסיעה מתחנת ${stationName}`}
+              label={`כיוון הנסיעה מ${stationLabel(stationName)}`}
               value={direction}
               onChange={d => setDirection(d)}
               selectedBorder={color}

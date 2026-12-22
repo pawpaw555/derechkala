@@ -1,4 +1,4 @@
-import { STATIONS, LANDMARKS, distanceMetres, formatDistance, searchAll, normalizeHebrew } from "./data";
+import { STATIONS, LANDMARKS, distanceMetres, formatDistance, searchAll, normalizeHebrew, stationLabel } from "./data";
 // טיפוסים בייבוא נפרד, אחרת טוען המודולים של node מחפש אותם כערכים. scripts/load.mjs
 import type { Station, Landmark } from "./data";
 
@@ -197,7 +197,7 @@ export function describePlace(p: Place): PlaceHit {
   const station = STATIONS.find(s => s.name === p.stationName);
   const metres = station ? distanceMetres(p, station) : null;
   const mins = declaredWalk(p);
-  const parts = [`תחנת ${p.stationName}`];
+  const parts = [stationLabel(p.stationName)];
   if (metres !== null) parts.push(formatDistance(metres));
   if (mins !== null) parts.push(`${mins} דקות הליכה`);
   return { ...p, station, metres, context: parts.join(" · ") };
