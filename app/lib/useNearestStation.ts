@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { findNearestStation, normalizeHebrew } from "./data";
+import { track } from "./track";
 // טיפוס בייבוא נפרד, אחרת טוען המודולים של node מחפש אותו כערך —
 // אותה תקלה שתוקנה ב-places.ts. בלי זה scripts/silent-selftest.mjs
 // נופל ב-"does not provide an export named Station".
@@ -444,6 +445,7 @@ export function useNearestStation() {
   const onType = (v: string) => {
     setPlace(v);
     setPlaceMsg(null);
+    if (v.trim().length >= 2) track("dk_search");
     if (debounceRef.current) clearTimeout(debounceRef.current);
     const c = parseCoords(v);
     if (c) {
@@ -451,6 +453,7 @@ export function useNearestStation() {
       setResults([]);
       setPlaceMsg("זוהו קואורדינטות — מחפש את התחנה הקרובה אליהן.");
       applyLocation(c.lat, c.lng);
+      track("dk_nearest_typed");
       return;
     }
     if (v.trim().length < 3) { setResults([]); return; }
@@ -463,6 +466,7 @@ export function useNearestStation() {
     setPlace(p.label);
     setRecent(p);
     try { localStorage.setItem("derechkala:lastPlace", JSON.stringify(p)); } catch {}
+    track("dk_nearest_typed");
     return applyLocation(p.lat, p.lng);
   };
 
@@ -485,6 +489,7 @@ export function useNearestStation() {
         setAccuracy(typeof pos.coords.accuracy === "number" ? pos.coords.accuracy : null);
         const s = applyLocation(pos.coords.latitude, pos.coords.longitude);
         setLocating(false);
+        track("dk_nearest_gps");
         onFound?.(s);
       },
       err => {

@@ -196,7 +196,7 @@ ok "מחירים מול דנקל החיה" "8/14.5/180 · בקרה: כן" "$(nod
 ok "שעות מול דנקל החיה" "14:10 · 18:20 · מסלולים 5 · בקרה: כן" "$(node scripts/hours-live.mjs 2>/dev/null)"
 # כלל 2: סתירה מול הנתונים, עם קובץ ושורה. מספר הקבצים הוא הבקרה —
 # 0 סתירות מתוך 0 קבצים נראה בדיוק כמו אתר תקין.
-ok "סתירות מול הנתונים · קבצים שנסרקו" "0 · 39" "$(node scripts/audit-claims.mjs count 2>/dev/null)"
+ok "סתירות מול הנתונים · קבצים שנסרקו" "0 · 40" "$(node scripts/audit-claims.mjs count 2>/dev/null)"
 # כלל 2: העובדות שנקראו ממקור חי. שינוי שם תחנה אחד מפיל שלוש מהן
 # ומצביע על המקור שסותר. הבקרה היא מספר העובדות שנבדקו — 0 סתירות
 # מתוך 0 עובדות נראה בדיוק כמו אתר מאומת.
@@ -291,7 +291,7 @@ const d = "05:30";
 const e = 1; // kept running until 21:00
 const u = "https://derechkala.online/hours";
 FIXTURE
-ok "לוח זמנים קשיח בכל app/ · נקראו · בקרה" "0 · 38 · 5" "$(hh_scan "$HFILES") · $(hardcoded_hours "$HFIX")"
+ok "לוח זמנים קשיח בכל app/ · נקראו · בקרה" "0 · 39 · 5" "$(hh_scan "$HFILES") · $(hardcoded_hours "$HFIX")"
 
 # כלל 11ב: ממצא נרשם עם עוגן קובץ:שורה, אחרת אי אפשר לאמת אותו מחדש.
 # המספר השני הוא כמה סעיפים נסרקו, והוא הבקרה: רשימת האותיות קשיחה,
@@ -447,7 +447,7 @@ ok "התאמת מיכל: fittedSizeRef · getSize · בקרה · מאזין חל
 # זזה גם מהערה ומ-`ReturnType<typeof findRoute>`, ואכן ירדה מ-10 ל-9
 # באותו ערב כשעמוד התחנה עבר אותו שינוי. מה שהבקרה אומרת הוא ששני
 # הקבצים האלה הם מתכננים, וזה בדיוק מה שהיא סופרת עכשיו.
-ok "המתנה מלאכותית · נקראו · מתקן · מתכננים" "0 · 39 · 2 · 2" "$(delay_scan "$PFILES") · $(grep -cE '2000 \+ Math\.random|setLoading' "$DFIX") · $(grep -l 'findRoute(' $PLANNERS | wc -l | tr -d ' ')"
+ok "המתנה מלאכותית · נקראו · מתקן · מתכננים" "0 · 40 · 2 · 2" "$(delay_scan "$PFILES") · $(grep -cE '2000 \+ Math\.random|setLoading' "$DFIX") · $(grep -l 'findRoute(' $PLANNERS | wc -l | tr -d ' ')"
 
 # כלל 10, הצד הנראה: שורת "ליד:" בכרטיס התוצאה חייבת לתאר את התחנה
 # שכתובה **מעליה**. היא קראה את `toStation` — התחנה שנבחרה — וב"הגעה
@@ -813,6 +813,11 @@ ok "שבעת העמודים" "200 200 200 200 200 200 200" "${C% }"
 # המוגש; ההקשר והממלא-מקום בקוד, כי לבלוק אין דפדפן. כל dynamic של Map
 # חייבת loading, אחרת המפה דוחפת את העמוד — לכן שוויון ולא מספר.
 ok "מקרא /map: קישורי קווים · בקרה: הטקסט" "0 · כן" "$(curl -s $B/map | grep -oE '<a [^>]*href="/line-(green|purple)"' | wc -l | tr -d ' ') · $(pos "$(curl -s $B/map | grep -c 'קו ירוק — בבנייה')")"
+# ספירת ההצלחות (open-items סעיף כא): כל שם שהוצהר נורה ממקום כלשהו, וההפך,
+# ונשלח שם בלבד. הגעה ל-Analytics אינה נבדקת כאן — gtag קיים רק באתר החי.
+DECL=$(grep -oE '\| "dk_[a-z_]+"' app/lib/track.ts | grep -oE 'dk_[a-z_]+' | sort -u)
+USED=$(grep -rhoE '"dk_[a-z_]+"' app --include='*.ts' --include='*.tsx' --exclude=track.ts | tr -d '"' | sort -u)
+ok "ספירת הצלחות: מוצהר מול נורה · כמה · בלי פרמטר" "שווה · 8 · 1" "$(same "$(echo $DECL)" "$(echo $USED)") · $(echo "$DECL" | grep -c dk_) · $(grep -c 'gtag("event", goal);' app/lib/track.ts)"
 ok "מפה: הקשר ערימה משלה" "1" "$(grep -c 'isolation: "isolate"' app/lib/Map.tsx)"
 ok "מפות דינמיות מול ממלא-מקום" "שווה" "$(same "$(grep -rhE 'import\("[./]*Map"\)' app | wc -l | tr -d ' ')" "$(grep -rhE 'import\("[./]*Map"\).*loading:' app | wc -l | tr -d ' ')")"
 ok "גמגום תחנת תחנה: מוגש · בקרה" "0 · כן" "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'תחנת תחנה') · $(pos "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'מתחנה מרכזית')")"

@@ -5,6 +5,7 @@ import MapLoading from "./lib/MapLoading";
 import { findRoute, findRouteByArrival, isNoService, Station, STATIONS, JUNCTION, Landmark, getNextDepartures, normalizeHebrew, stationLabel, findNearestStation, hhmm, SERVICE_FIRST_MINS, FRIDAY_LAST_MINS, SATURDAY_NIGHT_FIRST_MINS, PEAK_WINDOWS, PEAK_FREQ_MINS, BASE_FREQ_MINS, LINE_LENGTH_KM, FARE_ANSWER, SURCHARGE_ANSWER, JUNCTION_WAIT_MINS, pickerDefaults, dateForDay, dayLabel, dayOptions } from "./lib/data";
 import { searchCombined, PlaceHit, SearchResults } from "./lib/places";
 import HiddenCountNote from "./lib/HiddenCountNote";
+import { track } from "./lib/track";
 import { useTheme, type Theme } from "./lib/useTheme";
 import { SiteHeader } from "./lib/SiteComponents";
 import { useNearestStation, runGeoLookup, type Place } from "./lib/useNearestStation";
@@ -394,6 +395,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
     r.stations.length === 0 && r.landmarks.length === 0 && r.places.length === 0;
 
   const handleFromSearch = (val: string) => {
+    if (val.trim().length >= 2) track("dk_search");
     setArrivedWith(null);
     setFromQuery(val);
     setFromStation(null);
@@ -404,6 +406,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
 
 
   const handleToSearch = (val: string) => {
+    if (val.trim().length >= 2) track("dk_search");
     setArrivedWith(null);
     setToQuery(val);
     setToStation(null);
@@ -417,6 +420,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
    *  שהמשתמש הקליד — כדי שיהיה ברור למה נבחרה דווקא היא. */
   const handleFromSelectGeo = (g: Place) => {
     const st = findNearestStation(g.lat, g.lng);
+    track("dk_nearest_typed");
     setFromStation(st);
     setFromQuery(g.label);
     setFromResults(EMPTY_RESULTS);
@@ -443,6 +447,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
   /** כתובת כיעד: נבחרת התחנה הקרובה אליה, והשדה שומר את מה שהוקלד. */
   const handleToSelectGeo = (g: Place) => {
     const st = findNearestStation(g.lat, g.lng);
+    track("dk_nearest_typed");
     setToStation(st);
     setToQuery(g.label);
     setToResults(EMPTY_RESULTS);
@@ -536,6 +541,14 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
     return { result: r, planInstant: instant, nextService: next };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planKey]);
+
+  // הצלחה היא תשובה שהוצגה. התלות היא בצמד התחנות ולא ב-planKey, ומי
+  // שהגיע מקישור ששני השדות בו מלאים לא תכנן כאן דבר.
+  const planShown = plan?.result ? (isNoService(plan.result) ? "dk_trip_none" : "dk_trip") : null;
+  const prefilled = !!(arrivedWith?.from && arrivedWith?.to);
+  useEffect(() => {
+    if (planShown && !prefilled) track(planShown);
+  }, [planShown, prefilled, fromReady?.name, toReady?.name]);
 
   const dismissed = dismissKey === planKey;
   const result = dismissed ? null : plan?.result ?? null;

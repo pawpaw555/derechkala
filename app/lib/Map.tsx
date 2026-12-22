@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Station, distanceMetres, formatDistance, isWalkable, stationLabel, LINE_SEGMENTS, areAdjacent } from "./data";
 import { PLACES } from "./places";
 import { RAIL_STATIONS, railDistance } from "./railStations";
+import { track } from "./track";
 import { useTheme } from "./useTheme";
 import MapStrip, { DEFAULT_LAYERS } from "./MapStrip";
 // ייבוא טיפוס בלבד — נמחק בקומפילציה ואינו טוען את Leaflet בשרת.
@@ -297,6 +298,8 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
    * מיקום. מרגע שכן, אסור להתאים אותה מחדש מתחתיו.
    */
   const viewOwnedRef = useRef(false);
+  /** דולק רק בזמן שהקוד מזיז את המפה, כדי ש-dk_map_names יספור רק זום של אדם. */
+  const autoMoveRef = useRef(false);
   /**
    * גודל המיכל שעבורו נעשתה ההתאמה האחרונה. נכתב ב-`fitStations` ונקרא
    * ב-`ResizeObserver`, ואסור להחליף אותו ב-`map.getSize()` — למה, בהערה
@@ -497,7 +500,11 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
         if (!el) return;
         const fitted = fittedSizeRef.current;
         if (fitted && fitted.x === el.clientWidth && fitted.y === el.clientHeight) return;
-        if (!viewOwnedRef.current) fitStations();
+        if (!viewOwnedRef.current) {
+          autoMoveRef.current = true;
+          fitStations();
+          autoMoveRef.current = false;
+        }
         else {
           map.invalidateSize();
           fittedSizeRef.current = { x: el.clientWidth, y: el.clientHeight };
@@ -741,6 +748,14 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
       map.on("moveend", () => { if (map.getZoom() >= POI_LABEL_ZOOM) requestAnimationFrame(declutter); });
       syncRef.current = sync;
       map.on("zoomend", sync);
+      // לא viewOwnedRef: ליפט עוצר mousedown על כפתורי הזום, ולכן מי
+      // שהתקרב בפלוס אינו מסומן שם. נמדד 22.12.2026.
+      let wasFar = map.getZoom() < LABEL_ZOOM;
+      map.on("zoomend", () => {
+        const far = map.getZoom() < LABEL_ZOOM;
+        if (wasFar && !far && !autoMoveRef.current) track("dk_map_names");
+        wasFar = far;
+      });
       sync();
 
       setMapReady(true);
@@ -822,7 +837,10 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
          * מה שהבחירה במקום נועדה למנוע.
          */
         const selectable = !!onSelectRef.current;
-        if (!selectable) marker.bindPopup(stationPopup(s), { maxWidth: 240 });
+        if (!selectable) {
+          marker.bindPopup(stationPopup(s), { maxWidth: 240 });
+          marker.on("popupopen", () => track("dk_station_card"));
+        }
         marker.on("click", () => {
           if (onSelectRef.current) onSelectRef.current(s);
           else marker.openPopup();
@@ -851,7 +869,10 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
         // ולתווית רק כרטיס. מי שלחץ על **שם** התחנה בבוחר היעד שבעמוד
         // הבית קיבל כרטיס במקום בחירה. עכשיו שתיהן עושות אותו דבר.
         if (selectable) label.on("click", () => onSelectRef.current?.(s));
-        else label.bindPopup(stationPopup(s), { maxWidth: 240 });
+        else {
+          label.bindPopup(stationPopup(s), { maxWidth: 240 });
+          label.on("popupopen", () => track("dk_station_card"));
+        }
         labels.push(label);
         markersRef.current.push(label);
       });
@@ -901,12 +922,16 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
         // `animate: false` מאותה סיבה כמו ב-fitStations, וכלל 3: אותו
         // נתיב דחוי של ליפט, אותו כשל שקט. כאן הוא לא נצפה, אבל תזוזה
         // שלא מתרחשת בלי שום סימן אינה שווה אנימציה.
+        autoMoveRef.current = true;
         map.fitBounds(L.latLngBounds(route), { padding: [40, 40], animate: false });
+        autoMoveRef.current = false;
         // ומרגע שהוא קובע, שינוי גודל מיכל לא יחזיר את התצוגה לגבולות
         // התחנות ויבלע את המסלול. אותו דבר למיקום המשתמש.
         viewOwnedRef.current = true;
       } else if (userLoc) {
+        autoMoveRef.current = true;
         map.setView([userLoc.lat, userLoc.lng], Math.max(map.getZoom(), 14), { animate: false });
+        autoMoveRef.current = false;
         viewOwnedRef.current = true;
       }
       syncRef.current();
@@ -962,6 +987,7 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
       // 350 הסתיר את הפין בכל לחיצה מתחת לאמצע.
       const cardAtTop = map.latLngToContainerPoint([lat, lng]).y > map.getSize().y / 2;
       setPicked({ lat, lng, label: null, pending: true, cardAtTop });
+      track("dk_nearest_maptap");
 
       addrAbortRef.current?.abort();
       const ac = new AbortController();

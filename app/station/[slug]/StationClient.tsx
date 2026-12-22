@@ -10,6 +10,7 @@ import { railNear, railDistance } from "../../lib/railStations";
 import { useNearestStation, fetchFootRoute, runGeoLookup, type Place } from "../../lib/useNearestStation";
 import GeoPicks from "../../lib/GeoPicks";
 import { searchCombined, PlaceHit, SearchResults } from "../../lib/places";
+import { track } from "../../lib/track";
 import NearestStationFinder from "../../lib/NearestStationFinder";
 import TimeChoice, { TimeChoiceValue } from "../../lib/TimeChoice";
 import RadioPills from "../../lib/RadioPills";
@@ -136,6 +137,7 @@ const content = STATION_CONTENT[stationName];
     ({ ...r, stations: r.stations.filter(s => s.name !== stationName) });
 
   const handleSearch = (val: string) => {
+    if (val.trim().length >= 2) track("dk_search");
     setQuery(val);
     setSelfPick(false);
     if (toStation) {
@@ -156,6 +158,7 @@ const content = STATION_CONTENT[stationName];
    */
   const handleSelectGeo = (g: Place) => {
     const st = findNearestStation(g.lat, g.lng);
+    track("dk_nearest_typed");
     if (st.name === stationName) {
       setSelfPick(true);
       return;
@@ -256,6 +259,12 @@ const content = STATION_CONTENT[stationName];
     return { result: r, planInstant: instant, nextService: next };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planKey]);
+
+  // ראו את אותו effect ב-HomeContent.
+  const planShown = plan?.result ? (isNoService(plan.result) ? "dk_trip_none" : "dk_trip") : null;
+  useEffect(() => {
+    if (planShown) track(planShown);
+  }, [planShown, origin, dest]);
 
   const dismissed = dismissKey === planKey;
   const result = dismissed ? null : plan?.result ?? null;
