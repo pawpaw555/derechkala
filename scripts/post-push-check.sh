@@ -6,6 +6,14 @@ set -u
 cd "$(dirname "$0")/.."
 BASE=${BASE:-https://derechkala.online}
 ok(){ printf "  %-40s %s\n" "$1" "$2"; }
+# עד 22.12.2026 כל שורה כאן רק הודפסה, והסקריפט יצא 0 תמיד: הגמגום
+# "תחנת תחנה" היה חי באתר, הודפס כ-1 מול "אמור 0", ועבר. מי שיש לו
+# ציפייה קבועה עובר דרך must ומפיל את הסקריפט.
+FAIL=0
+must(){
+  if [ "$3" = "$2" ]; then printf "  ✓ %-38s %s\n" "$1" "$3"
+  else FAIL=$((FAIL+1)); printf "  ✗ %-38s %s   ← צפוי: %s\n" "$1" "$3" "$2"; fi
+}
 echo "═══ בדיקה חיה — $BASE ═══"
 
 python3 -I - "$BASE" <<'PY'
@@ -44,13 +52,17 @@ want = set('https://derechkala.online' + ('' if u == '/' else u) for u in urls)
 print('  %-40s %d · %d' % ('סייטמאפ מול הכתובות', len(locs), len(want)))
 print('  %-40s %s' % ('בסייטמאפ ולא חי', sorted(locs - want)[:2] or 'אין'))
 print('  %-40s %s' % ('חי ולא בסייטמאפ', sorted(want - locs)[:2] or 'אין'))
+sys.exit(1 if bad_code or bad_canon or dupes or locs != want else 0)
 PY
+[ $? -eq 0 ] || FAIL=$((FAIL+1))
 
-ok "/station/<שטות> (אמור 404)"  "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$BASE/station/zzz")"
-ok "/hours 15:40 · 19:45"        "$(curl -s --max-time 15 $BASE/hours | grep -o '15:40' | wc -l | tr -d ' ') · $(curl -s --max-time 15 $BASE/hours | grep -o '19:45' | wc -l | tr -d ' ')"
-ok "תחנת תחנה (גמגום, אמור 0)"   "$(curl -s --max-time 15 "$BASE/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'תחנת תחנה')"
+must "/station/<שטות>" "404" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$BASE/station/zzz")"
+must "/hours 15:40 · 19:45" "0 · 0" "$(curl -s --max-time 15 $BASE/hours | grep -o '15:40' | wc -l | tr -d ' ') · $(curl -s --max-time 15 $BASE/hours | grep -o '19:45' | wc -l | tr -d ' ')"
+must "תחנת תחנה (גמגום)" "0" "$(curl -s --max-time 15 "$BASE/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'תחנת תחנה')"
 ok "רכבת ישראל בעמוד קריית אריה" "$(curl -s --max-time 15 "$BASE/station/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%90%D7%A8%D7%99%D7%94" | grep -c 'חיבור לרכבת ישראל')"
 ok "שעות פעילות בהאדר של עמוד תחנה" "$(curl -s --max-time 15 "$BASE/station/%D7%90%D7%91%D7%90%20%D7%94%D7%9C%D7%9C" | grep -o 'href="/hours"' | wc -l | tr -d ' ')"
+
+must "מקרא /map: קישורים לשלושת הקווים" "3" "$(curl -s --max-time 15 "$BASE/map" | grep -oE '<nav aria-label="קווי הרכבת הקלה".*</nav>' | grep -oE 'href="/line-(red|green|purple)"' | sort -u | wc -l | tr -d ' ')"
 
 # ── מדידה פתוחה שדורשת דפדפן — לא בקרה ─────────────────────────
 # הסקריפט הזה בנוי על curl, ו-LCP אינו נמדד מ-curl. לכן זאת תזכורת
@@ -71,3 +83,5 @@ cat <<'LCP'
       אם LCP עלה מעל 4.1 — להוריד את המפה מתחת לתכנון הנסיעה.
       אם לא — לסגור את הסעיף עם המספר ועם חלון הזמן שלו.
 LCP
+
+[ "$FAIL" -eq 0 ] || { echo "  ✗ $FAIL שורות נכשלו"; exit 1; }
