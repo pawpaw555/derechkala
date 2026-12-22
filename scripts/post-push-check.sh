@@ -62,7 +62,7 @@ must "תחנת תחנה (גמגום)" "0" "$(curl -s --max-time 15 "$BASE/statio
 ok "רכבת ישראל בעמוד קריית אריה" "$(curl -s --max-time 15 "$BASE/station/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%90%D7%A8%D7%99%D7%94" | grep -c 'חיבור לרכבת ישראל')"
 ok "שעות פעילות בהאדר של עמוד תחנה" "$(curl -s --max-time 15 "$BASE/station/%D7%90%D7%91%D7%90%20%D7%94%D7%9C%D7%9C" | grep -o 'href="/hours"' | wc -l | tr -d ' ')"
 
-must "מקרא /map: קישורים לשלושת הקווים" "3" "$(curl -s --max-time 15 "$BASE/map" | grep -oE '<nav aria-label="קווי הרכבת הקלה".*</nav>' | grep -oE 'href="/line-(red|green|purple)"' | sort -u | wc -l | tr -d ' ')"
+must "מקרא /map: טקסט ולא קישור" "0" "$(curl -s --max-time 15 "$BASE/map" | grep -oE '<a [^>]*href="/line-(green|purple)"' | wc -l | tr -d ' ')"
 
 # ── מדידה פתוחה שדורשת דפדפן — לא בקרה ─────────────────────────
 # הסקריפט הזה בנוי על curl, ו-LCP אינו נמדד מ-curl. לכן זאת תזכורת

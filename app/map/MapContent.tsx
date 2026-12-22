@@ -4,12 +4,6 @@ import { useTheme } from "../lib/useTheme";
 import { STATIONS, LINE_LENGTH_KM } from "../lib/data";
 import MapClient from "./MapClient";
 
-const LINES = [
-  { href: "/line-red", color: "#b04050", active: true, label: "קו אדום — פעיל · 34 תחנות" },
-  { href: "/line-green", color: "#3a9060", active: false, label: "קו ירוק — בבנייה · חלק דרומי צפוי דצמבר 2028" },
-  { href: "/line-purple", color: "#6a52a8", active: false, label: "קו סגול — בבנייה · צפוי יולי 2028" },
-];
-
 const cities = ["פתח תקווה", "בני ברק", "רמת גן", "תל אביב", "בת ים"];
 
 /** `typeBreakdown` נגזר ב-page.tsx. ראו STATION_TYPE_BREAKDOWN. */
@@ -31,21 +25,24 @@ export default function MapContent({ typeBreakdown }: { typeBreakdown: string })
       {/* Map client */}
       <MapClient />
 
-      {/* מקרא הקווים. עד 22.12.2026 זה היה טקסט בלבד, ו-31 מתוך 59 הלחיצות
-          המתות בעמוד נחתו כאן. קו הבסיס והמדד: open-items סעיף כ. */}
-      <nav aria-label="קווי הרכבת הקלה" style={{ marginBottom: 32, display: "flex", flexDirection: "column" }}>
-        {LINES.map(l => (
-          <Link key={l.href} href={l.href} style={{
-            display: "flex", alignItems: "center", gap: 10, minHeight: 44,
-            textDecoration: "none", fontSize: 14,
-            fontWeight: l.active ? 500 : 400, color: l.active ? t.text : t.muted,
-          }}>
-            <span aria-hidden="true" style={{ width: 32, height: 4, background: l.color, borderRadius: 2, opacity: l.active ? 1 : 0.5, flexShrink: 0 }} />
-            <span>{l.label}</span>
-            <span aria-hidden="true" style={{ marginInlineStart: "auto" }}>←</span>
-          </Link>
-        ))}
-      </nav>
+      {/* מקרא הקווים. טקסט ולא קישור, בכוונה: הלחיצות עליו נראות כמו
+          ניסיון להדליק את הקו על המפה, לא לעבור עמוד. open-items סעיף כ.א. */}
+      <div style={{ marginBottom: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 4, background: "#b04050", borderRadius: 2 }} />
+            <span style={{ fontSize: 14, fontWeight: 500, color: t.text }}>קו אדום — פעיל · 34 תחנות</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 4, background: "#3a9060", borderRadius: 2, opacity: 0.5 }} />
+            <span style={{ fontSize: 14, color: t.muted }}>קו ירוק — בבנייה · חלק דרומי צפוי דצמבר 2028</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 32, height: 4, background: "#6a52a8", borderRadius: 2, opacity: 0.5 }} />
+            <span style={{ fontSize: 14, color: t.muted }}>קו סגול — בבנייה · צפוי יולי 2028</span>
+          </div>
+        </div>
+      </div>
 
       {/* Station list by city */}
       <h2 style={{ fontSize: 18, fontWeight: 700, color: t.text, marginBottom: 16 }}>כל תחנות הקו האדום</h2>

@@ -812,7 +812,7 @@ ok "שבעת העמודים" "200 200 200 200 200 200 200" "${C% }"
 # ארבעת התיקונים של 22.12.2026 (open-items סעיף כ). המקרא נמדד ב-HTML
 # המוגש; ההקשר והממלא-מקום בקוד, כי לבלוק אין דפדפן. כל dynamic של Map
 # חייבת loading, אחרת המפה דוחפת את העמוד — לכן שוויון ולא מספר.
-ok "מקרא /map: קישורי קווים" "3" "$(curl -s $B/map | grep -oE '<nav aria-label="קווי הרכבת הקלה".*</nav>' | grep -oE 'href="/line-(red|green|purple)"' | sort -u | wc -l | tr -d ' ')"
+ok "מקרא /map: קישורי קווים · בקרה: הטקסט" "0 · כן" "$(curl -s $B/map | grep -oE '<a [^>]*href="/line-(green|purple)"' | wc -l | tr -d ' ') · $(pos "$(curl -s $B/map | grep -c 'קו ירוק — בבנייה')")"
 ok "מפה: הקשר ערימה משלה" "1" "$(grep -c 'isolation: "isolate"' app/lib/Map.tsx)"
 ok "מפות דינמיות מול ממלא-מקום" "שווה" "$(same "$(grep -rhE 'import\("[./]*Map"\)' app | wc -l | tr -d ' ')" "$(grep -rhE 'import\("[./]*Map"\).*loading:' app | wc -l | tr -d ' ')")"
 ok "גמגום תחנת תחנה: מוגש · בקרה" "0 · כן" "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'תחנת תחנה') · $(pos "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'מתחנה מרכזית')")"
