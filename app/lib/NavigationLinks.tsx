@@ -5,13 +5,20 @@ import { useTheme } from "./useTheme";
 // קישור ניווט אוניברסלי של Google Maps. נפתח באפליקציית המפות שמותקנת
 // במכשיר, ובדסקטופ בדפדפן. origin מושמט כשאין מיקום — המפות משלימות
 // אותו מהמכשיר עצמו.
-function dirUrl(station: Station, mode: string, from?: { lat: number; lng: number } | null) {
+//
+// `onward` הופך את הכיוון: מהתחנה אל המקום. מי שהקליד יעד יורד מהרכבת
+// בתחנה הזאת וצריך להמשיך ממנה; עד 23.12.2026 הוא קיבל ניווט מהיעד
+// אל התחנה (open-items כב).
+type Point = { lat: number; lng: number };
+function dirUrl(station: Station, mode: string, from?: Point | null, onward?: Point | null) {
+  const destination = onward ?? station;
+  const origin = onward ? station : from;
   const params = new URLSearchParams({
     api: "1",
-    destination: `${station.lat},${station.lng}`,
+    destination: `${destination.lat},${destination.lng}`,
     travelmode: mode,
   });
-  if (from) params.set("origin", `${from.lat},${from.lng}`);
+  if (origin) params.set("origin", `${origin.lat},${origin.lng}`);
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
@@ -25,11 +32,14 @@ const MODES: { mode: string; label: string; icon: string }[] = [
 export default function NavigationLinks({
   station,
   from,
+  onward,
   compact,
   transitFirst,
 }: {
   station: Station;
-  from?: { lat: number; lng: number } | null;
+  from?: Point | null;
+  /** היעד שאחרי התחנה. כשנמסר, הניווט יוצא מהתחנה ו-`from` אינו נקרא. */
+  onward?: Point | null;
   compact?: boolean;
   /** במרחקים גדולים הליכה אינה רלוונטית — תחבורה ציבורית מוצגת ראשונה. */
   transitFirst?: boolean;
@@ -43,7 +53,7 @@ export default function NavigationLinks({
       {modes.map(({ mode, label, icon }) => (
         <a
           key={mode}
-          href={dirUrl(station, mode, from)}
+          href={dirUrl(station, mode, from, onward)}
           target="_blank"
           rel="noopener noreferrer"
           style={{

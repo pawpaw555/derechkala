@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Station, distanceMetres, formatDistance, walkMinutes, walkEstimate, walkNote, isWalkable } from "./data";
+import { Station, stationLabel, distanceMetres, formatDistance, walkMinutes, walkEstimate, walkNote, isWalkable } from "./data";
 import { useTheme } from "./useTheme";
 import { detectPlatform } from "./useNearestStation";
 import NavigationLinks from "./NavigationLinks";
@@ -41,7 +41,7 @@ export default function NearestStationFinder({
 }) {
   const { t, dark } = useTheme();
   const {
-    userLoc, station, routeMetres, routeSnap, accuracy, locError, locating, diag,
+    userLoc, station, routeMetres, routeSnap, accuracy, placeName, locError, locating, diag,
     place, results, searching, placeMsg, recent,
     searchRef, onType, pick, requestLocation,
   } = finder;
@@ -201,7 +201,9 @@ export default function NearestStationFinder({
           background: t.card, border: "1px solid #3a906055", borderRadius: 12,
         }}>
           <div style={{ fontSize: 12, color: t.muted, marginBottom: 4 }}>
-            {vague ? "ככל הנראה התחנה הקרובה אליך" : "התחנה הקרובה אליך"}
+            {placeName
+              ? `התחנה הקרובה אל ${placeName}`
+              : vague ? "ככל הנראה התחנה הקרובה אליך" : "התחנה הקרובה אליך"}
           </div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             {resultHref ? (
@@ -216,8 +218,20 @@ export default function NearestStationFinder({
               {metres !== null && ` · ${formatDistance(metres)}${showWalkTime ? ` · כ-${walkMinutes(metres)} דק׳ הליכה` : ""}`}
             </span>
           </div>
+          {/* מי שהקליד מקום שואל איך להגיע אליו, והרכבת היא הצעד הראשון.
+              אותו קישור שבכרטיס שנפתח בלחיצה על המפה — `<a>` ולא Link,
+              כי "חזרה למפה" בעמוד הבית נשען על document.referrer. */}
+          {placeName && (
+            <a href={`/?to=${encodeURIComponent(station.name)}`} style={{
+              display: "block", textAlign: "center", background: "#b04050", color: "#fff",
+              borderRadius: 9, padding: "11px 14px", marginBottom: 12,
+              fontSize: 14, fontWeight: 600, textDecoration: "none",
+            }}>תכנן נסיעה ל{stationLabel(station.name)}</a>
+          )}
           <div style={{ fontSize: 12, color: t.muted, marginBottom: 10 }}>
-            {metres !== null && !walkable ? "רחוק מכדי ללכת — איך מגיעים לשם" : "איך מגיעים לשם"}
+            {placeName
+              ? `${metres !== null && !walkable ? "רחוק מכדי ללכת — " : ""}איך ממשיכים מהתחנה אל ${placeName}`
+              : metres !== null && !walkable ? "רחוק מכדי ללכת — איך מגיעים לשם" : "איך מגיעים לשם"}
           </div>
           {vague && (
             <div style={{ fontSize: 11, color: t.muted, marginBottom: 8, lineHeight: 1.6 }}>
@@ -231,7 +245,12 @@ export default function NearestStationFinder({
               {walkNote(est)}
             </div>
           )}
-          <NavigationLinks station={station} from={userLoc} transitFirst={metres !== null && !walkable} />
+          <NavigationLinks
+            station={station}
+            from={userLoc}
+            onward={placeName ? userLoc : null}
+            transitFirst={metres !== null && !walkable}
+          />
         </div>
       )}
     </div>

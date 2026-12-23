@@ -12,6 +12,8 @@ import type { Map as LeafletMap, Marker, Layer } from "leaflet";
 type Props = {
   stations: Station[];
   userLoc?: { lat: number; lng: number } | null;
+  /** שם המקום כשהנקודה היא יעד שהוקלד ולא המשתמש עצמו. */
+  userLocName?: string | null;
   /**
    * כשנמסרת, לחיצה על תחנה בוחרת אותה מיד — זה מה ש"בחר תחנת יעד מהמפה"
    * צריך. כשלא נמסרת, לחיצה פותחת את הכרטיס בלבד, והקישור שבתוכו מנווט.
@@ -174,7 +176,7 @@ const HIT_MAX = 10;
  */
 const FOCUS_MAX_ZOOM = 16;
 
-export default function Map({ stations, userLoc, onSelectStation, fromStation, toStation, route, focusStation, pickPoint }: Props) {
+export default function Map({ stations, userLoc, userLocName, onSelectStation, fromStation, toStation, route, focusStation, pickPoint }: Props) {
   const mapRef = useRef<LeafletMap | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelectStation);
@@ -901,6 +903,10 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
       overlayRef.current = [];
 
       if (userLoc) {
+        // textContent ולא מחרוזת HTML: השם מגיע ממקור חיצוני (Photon).
+        const tip = document.createElement("div");
+        tip.style.cssText = "font-family:'Rubik',sans-serif;direction:rtl;";
+        tip.textContent = `📍 ${userLocName || "המיקום שלך"}`;
         const dot = L.marker([userLoc.lat, userLoc.lng], {
           icon: L.divIcon({
             className: "",
@@ -910,7 +916,7 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
           }),
         })
           .addTo(map)
-          .bindPopup(`<div style="font-family:'Rubik',sans-serif;direction:rtl;">📍 המיקום שלך</div>`);
+          .bindPopup(tip);
         overlayRef.current.push(dot);
       }
 
@@ -938,7 +944,7 @@ export default function Map({ stations, userLoc, onSelectStation, fromStation, t
     })();
 
     return () => { cancelled = true; };
-  }, [mapReady, userLoc, route]);
+  }, [mapReady, userLoc, userLocName, route]);
 
   // ── אפקט ד: לחיצה על גוף המפה מסמנת נקודה ───────────────────
   /**

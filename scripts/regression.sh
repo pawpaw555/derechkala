@@ -821,6 +821,11 @@ ok "ספירת הצלחות: מוצהר מול נורה · כמה · בלי פר
 ok "מפה: הקשר ערימה משלה" "1" "$(grep -c 'isolation: "isolate"' app/lib/Map.tsx)"
 ok "מפות דינמיות מול ממלא-מקום" "שווה" "$(same "$(grep -rhE 'import\("[./]*Map"\)' app | wc -l | tr -d ' ')" "$(grep -rhE 'import\("[./]*Map"\).*loading:' app | wc -l | tr -d ' ')")"
 ok "גמגום תחנת תחנה: מוגש · בקרה" "0 · כן" "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'תחנת תחנה') · $(pos "$(curl -s "$B/station/%D7%AA%D7%97%D7%A0%D7%94%20%D7%9E%D7%A8%D7%9B%D7%96%D7%99%D7%AA%20%D7%A4%D7%AA%D7%97%20%D7%AA%D7%A7%D7%95%D7%95%D7%94" | grep -c 'מתחנה מרכזית')")"
+# כוונת המשתמש (open-items סעיף כב). מי שהקליד יעד מקבל תשובה על היעד: שם
+# המקום בכותרת, ניווט מהתחנה אליו, תכנון נסיעה, ושם המקום על הנקודה במפה.
+# ארבעתם נשברים בנפרד, ולכן ארבעה מספרים. ההתנהגות עצמה נבדקת בדפדפן.
+NSF=app/lib/NearestStationFinder.tsx
+ok "יעד שהוקלד: כותרת · ניווט · תכנון · נקודה" "1 · 1 · 1 · 1" "$(grep -c 'התחנה הקרובה אל ${placeName}' $NSF) · $(grep -c 'onward={placeName ? userLoc : null}' $NSF) · $(grep -c 'href={`/?to=' $NSF) · $(grep -c 'userLocName={finder.placeName}' app/map/MapClient.tsx)"
 ok "שגיאות שרת" "0" "$(grep -ci 'error\|unhandled' /tmp/reg-srv.log)"
 
 if [ "$FAIL" -gt 0 ]; then

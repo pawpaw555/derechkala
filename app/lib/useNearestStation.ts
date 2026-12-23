@@ -72,6 +72,11 @@ export function houseNumberNote(q: string, places: Place[]): string | null {
   return miss ? `מספר ${miss} לא נמצא במפה. אלה המקומות הקרובים ביותר:` : null;
 }
 
+/** "שוק הכרמל · הכרמל 48 · לב תל-אביב" → "שוק הכרמל". השם בלי הכתובת. */
+export function shortPlaceName(label: string): string {
+  return label.split(" · ")[0].trim() || label;
+}
+
 /** הצורה שאנחנו באמת קוראים מתשובת Photon. */
 type PhotonFeature = {
   properties?: {
@@ -370,6 +375,14 @@ export function useNearestStation() {
   const [searching, setSearching] = useState(false);
   const [placeMsg, setPlaceMsg] = useState<string | null>(null);
   const [recent, setRecent] = useState<Place | null>(null);
+  /**
+   * שם המקום שממנו חושבה התחנה, או null כשזה מיקום המכשיר.
+   *
+   * נשמר בנפרד מ-`place`, כי `place` הוא מה שכתוב בשדה **עכשיו** ומשתנה
+   * עם כל הקשה, בעוד כרטיס התשובה עדיין שייך לבחירה הקודמת. בלי ההבחנה
+   * הזאת מי שהקליד "שוק הכרמל" קיבל "התחנה הקרובה אליך" (open-items כב).
+   */
+  const [placeName, setPlaceName] = useState<string | null>(null);
 
   const searchRef = useRef<HTMLInputElement>(null);
   // כל שינוי מיקום מפעיל בקשת מסלול. בלי מונה, תשובה איטית של בקשה ישנה
@@ -402,9 +415,10 @@ export function useNearestStation() {
     }
   };
 
-  const applyLocation = (lat: number, lng: number) => {
+  const applyLocation = (lat: number, lng: number, name: string | null = null) => {
     const s = findNearestStation(lat, lng);
     setUserLoc({ lat, lng });
+    setPlaceName(name);
     setStation(s);
     setLocError(null);
     loadRoute({ lat, lng }, s);
@@ -452,7 +466,7 @@ export function useNearestStation() {
       setAccuracy(null);
       setResults([]);
       setPlaceMsg("זוהו קואורדינטות — מחפש את התחנה הקרובה אליהן.");
-      applyLocation(c.lat, c.lng);
+      applyLocation(c.lat, c.lng, "הנקודה שהזנתם");
       track("dk_nearest_typed");
       return;
     }
@@ -467,7 +481,7 @@ export function useNearestStation() {
     setRecent(p);
     try { localStorage.setItem("derechkala:lastPlace", JSON.stringify(p)); } catch {}
     track("dk_nearest_typed");
-    return applyLocation(p.lat, p.lng);
+    return applyLocation(p.lat, p.lng, shortPlaceName(p.label));
   };
 
   const describeError = (code: number) =>
@@ -518,7 +532,7 @@ export function useNearestStation() {
   };
 
   return {
-    userLoc, station, route, routeMetres, routeSnap, accuracy,
+    userLoc, station, route, routeMetres, routeSnap, accuracy, placeName,
     locError, locating, diag,
     place, results, searching, placeMsg, recent,
     searchRef, onType, search, pick, requestLocation, applyLocation,

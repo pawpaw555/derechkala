@@ -20,6 +20,7 @@ export default function MapClient() {
         <Map
           stations={STATIONS}
           userLoc={finder.userLoc}
+          userLocName={finder.placeName}
           fromStation={null}
           toStation={null}
           route={finder.route}
