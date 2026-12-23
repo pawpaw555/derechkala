@@ -826,6 +826,13 @@ ok "גמגום תחנת תחנה: מוגש · בקרה" "0 · כן" "$(curl -s "
 # ארבעתם נשברים בנפרד, ולכן ארבעה מספרים. ההתנהגות עצמה נבדקת בדפדפן.
 NSF=app/lib/NearestStationFinder.tsx
 ok "יעד שהוקלד: כותרת · ניווט · תכנון · נקודה" "1 · 1 · 1 · 1" "$(grep -c 'התחנה הקרובה אל ${placeName}' $NSF) · $(grep -c 'onward={placeName ? userLoc : null}' $NSF) · $(grep -c 'href={`/?to=' $NSF) · $(grep -c 'userLocName={finder.placeName}' app/map/MapClient.tsx)"
+# /hours חייב לומר באיזו עיר הוא. נקרא מהטקסט שבתוך <main>, בלי סקריפטים:
+# מחרוזת שיושבת רק במטען ה-RSC אינה נראית לקורא. הבקרה היא הכותרת.
+ok "/hours אומר עיר: גוש דן · ירושלים · בקרה" "כן · כן · כן" "$(echo "$HRS" | python3 -I -c "
+import sys,re
+h=re.sub(r'<script.*?</script>','',sys.stdin.read(),flags=re.S)
+m=re.search(r'<main.*?</main>',h,re.S); t=re.sub('<[^>]*>','',m.group(0)) if m else ''
+print(' · '.join('כן' if w in t else 'לא' for w in ('בגוש דן','ירושלים','שעות פעילות הרכבת הקלה')))")"
 ok "שגיאות שרת" "0" "$(grep -ci 'error\|unhandled' /tmp/reg-srv.log)"
 
 if [ "$FAIL" -gt 0 ]; then

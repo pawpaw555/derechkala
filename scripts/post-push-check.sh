@@ -62,6 +62,7 @@ must "תחנת תחנה (גמגום)" "0" "$(curl -s --max-time 15 "$BASE/statio
 ok "רכבת ישראל בעמוד קריית אריה" "$(curl -s --max-time 15 "$BASE/station/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%90%D7%A8%D7%99%D7%94" | grep -c 'חיבור לרכבת ישראל')"
 ok "שעות פעילות בהאדר של עמוד תחנה" "$(curl -s --max-time 15 "$BASE/station/%D7%90%D7%91%D7%90%20%D7%94%D7%9C%D7%9C" | grep -o 'href="/hours"' | wc -l | tr -d ' ')"
 
+must "/hours אומר גוש דן · ולא ירושלים" "כן · כן" "$(H=$(curl -s --max-time 15 $BASE/hours); echo "$H" | grep -q 'בגוש דן</strong>' && printf כן || printf לא; printf ' · '; echo "$H" | grep -q 'הן לא מתאימות לרכבת הקלה בירושלים' && printf כן || printf לא)"
 must "מקרא /map: טקסט ולא קישור" "0" "$(curl -s --max-time 15 "$BASE/map" | grep -oE '<a [^>]*href="/line-(green|purple)"' | wc -l | tr -d ' ')"
 
 # ── מדידה פתוחה שדורשת דפדפן — לא בקרה ─────────────────────────
