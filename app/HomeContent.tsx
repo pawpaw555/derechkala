@@ -1124,7 +1124,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
         {[
           { name: "קו אדום", desc: "פתח תקווה — בת ים · 34 תחנות · פעיל", color: "#b04050", href: "/line-red", active: true },
           { name: "קו ירוק", desc: "הרצליה — ראשון לציון · חלק דרומי צפוי דצמבר 2028", color: "#3a9060", href: "/line-green", active: false },
-          { name: "קו סגול", desc: "יהוד — תל אביב · צפוי לפתיחה יולי 2028", color: "#6a52a8", href: "/line-purple", active: false },
+          { name: "קו סגול", desc: "יהוד — תל אביב · צפוי לפתיחה יוני 2028", color: "#6a52a8", href: "/line-purple", active: false },
         ].map(line => (
           <a key={line.name} href={line.href} className="line-card" style={{
             background: t.card, border: `1px solid ${t.border}`,
@@ -1217,7 +1217,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
             { q: "כל כמה זמן יש רכבת?", a: `בשעות השיא (${PEAK_LABEL}) רכבת כל ${PEAK_FREQ_MINS} דקות. בשעות הרגילות רכבת כל ${BASE_FREQ_MINS} דקות.` },
             { q: "כמה תחנות יש בקו האדום?", a: `${STATIONS.length} תחנות לאורך ${LINE_LENGTH_KM} ק"מ, מתחנה מרכזית פתח תקווה ועד הקוממיות בבת ים. מתוכן ${typeBreakdown}.` },
             { q: "האם הרכבת הקלה פועלת בשבת?", a: `לא. הרכבת הקלה אינה פועלת בשבת. השירות מתחדש במוצאי שבת מהשעה ${SATURDAY_FIRST}.` },
-            { q: "מתי ייפתחו הקו הירוק והקו הסגול?", a: "הקו הסגול צפוי לפתיחה ביולי 2028. בקו הירוק ייפתח תחילה החלק הדרומי, מראשון לציון עד לוינסקי, בדצמבר 2028 — והקו המלא עד הרצליה צפוי לפעול ב-2030. שני הקווים נמצאים כעת בבנייה." },
+            { q: "מתי ייפתחו הקו הירוק והקו הסגול?", a: "הקו הסגול צפוי לפתיחה ביוני 2028. בקו הירוק ייפתח תחילה החלק הדרומי, מראשון לציון עד לוינסקי, בדצמבר 2028 — והקו המלא עד הרצליה צפוי לפעול ב-2030. שני הקווים נמצאים כעת בבנייה." },
           ].map(({ q, a }, i) => (
             <details key={i} style={{
               background: t.card, border: `1px solid ${t.border}`,

@@ -48,11 +48,11 @@ export default function PurpleLineContent() {
             בבנייה
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: t.text, marginBottom: 10 }}>
-            הקו הסגול צפוי לפתיחה יולי 2028
+            הקו הסגול צפוי לפתיחה יוני 2028
           </h2>
           <p style={{ fontSize: 14, color: t.muted, lineHeight: 1.7 }}>
             הקו הסגול יחבר את יהוד ואור יהודה עם מרכז תל אביב, דרך גבעת שמואל, רמת גן וגבעתיים.
-            הקו צפוי לפתיחה מסחרית ביולי 2028.
+            הקו צפוי לפתיחה מסחרית ביוני 2028.
           </p>
         </div>
 
