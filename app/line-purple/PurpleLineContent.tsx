@@ -27,7 +27,7 @@ export default function PurpleLineContent() {
           <h1 style={{ fontSize: 30, fontWeight: 700, color: t.text }}>קו סגול</h1>
         </div>
         <p style={{ fontSize: 14, color: t.muted, marginBottom: 28, marginRight: 26 }}>
-          יהוד — תל אביב · 43 תחנות
+          יהוד — תל אביב · 46 תחנות
         </p>
 
         {/* Coming soon banner */}
@@ -53,6 +53,7 @@ export default function PurpleLineContent() {
           <p style={{ fontSize: 14, color: t.muted, lineHeight: 1.7 }}>
             הקו הסגול יחבר את יהוד ואור יהודה עם מרכז תל אביב, דרך גבעת שמואל, רמת גן וגבעתיים.
             הקו צפוי לפתיחה מסחרית ביוני 2028.
+            בדצמבר 2026 התחילו נסיעות המבחן, בקטע שביהוד, והן צפויות להתרחב בהדרגה עד לתחנת סבידור בתל אביב.
           </p>
         </div>
 
