@@ -11,6 +11,7 @@
 // נת״ע וגוגל מפות מחזירים 403 לקריאה אוטומטית ונקראו דרך Chrome של בעל
 // האתר. לכן העובדות שמסתמכות עליהם לבד נושאות תאריך: הבלוק לא יוכל
 // לקרוא אותן שוב, ורק אדם יכול.
+import { readFileSync } from "node:fs";
 import { load } from "./load.mjs";
 
 const m = await load();
@@ -72,6 +73,18 @@ const DANKAL_SURCHARGE = {
   read: "05.11.2026",
 };
 const OURS = { name: "הנתונים שלנו", how: "ספירה מהקוד", read: "חי" };
+
+// שני הקווים שבבנייה אינם יושבים ב-data.ts אלא כתובים בעמודים עצמם, ולכן
+// הבדיקה קוראת את קבצי התצוגה. כל המקומות שמזכירים מועד פתיחה, נספרו
+// ב-30.12.2026.
+const LINE_PAGES = [
+  "app/HomeContent.tsx", "app/map/MapContent.tsx", "app/map/page.tsx",
+  "app/hours/HoursContent.tsx", "app/line-red/RedLineContent.tsx",
+  "app/line-green/GreenLineContent.tsx", "app/line-green/page.tsx",
+  "app/line-purple/PurpleLineContent.tsx", "app/line-purple/page.tsx",
+];
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const stationsIn = f => read(f).match(/·\s*(\d+) תחנות/)?.[1] ?? "לא נמצא";
 
 const content = Object.values(m.STATION_CONTENT);
 const pois = content.flatMap(c => c.pois ?? []);
@@ -342,6 +355,38 @@ export const FACTS = [
     sources: [{ ...NTA, says: '"ב-18.8.2023 פתחנו את הקו האדום"' }],
     note: "מתועד, אינו מוצג באתר. אין מה להשוות.",
     check: null,
+  },
+  // ── הקווים שבבנייה ─────────────────────────────────────────────────
+  {
+    id: "purple-stations",
+    claim: "בקו הסגול 46 תחנות",
+    grade: 1,
+    sources: [
+      { ...NTA, url: "https://www.nta.co.il/light-rail/הקו-הסגול/", read: "30.12.2026", says: "46 תחנות, לפי 7 רשויות: 18+1+8+1+5+6+7" },
+      { ...NTA, url: "https://www.nta.co.il/עדכוני-נתע/נסיעות-המבחן-הראשונות-החלו/", read: "30.12.2026", says: '"כולל 46 תחנות, יחבר בין שבע רשויות" · "המתוכננת לאמצע 2028"' },
+    ],
+    note: "שתי קריאות, מקור אחד: שתיהן נת״ע. עד 30.12.2026 היה כתוב באתר 43.",
+    check: () => [stationsIn("app/line-purple/PurpleLineContent.tsx"), 46],
+  },
+  {
+    id: "green-stations",
+    claim: "בקו הירוק 62 תחנות",
+    grade: 1,
+    sources: [{ ...NTA, url: "https://www.nta.co.il/light-rail/הקו-הירוק/", read: "30.12.2026", says: '"עם 62 תחנות, מתוכן ארבע תחנות תת קרקעיות"' }],
+    check: () => [stationsIn("app/line-green/GreenLineContent.tsx"), 62],
+  },
+  {
+    id: "green-opening",
+    claim: "הקו הירוק: דרומי 2028, מלא 2030, בלי חודש",
+    grade: 1,
+    sources: [{ ...NTA, url: "https://www.nta.co.il/light-rail/הקו-הירוק/", read: "30.12.2026", says: '"2028 פתיחה מסחרית חלק דרומי · 2030 פתיחה מסחרית מלאה"' }],
+    note: "חדשות 13 (21.10.2026) ו-וואלה (עודכן 16.12.2026) מדווחים על 2029 לחלק הדרומי. הם חלוקים ביניהם על הקו המלא, ולכן באתר מוזכר רק הדרומי.",
+    // הצד השני הוא הבקרה: "יוני 2028" של הקו הסגול חייב להימצא באותם
+    // קבצים. 0 מופעים של דצמבר בקריאה שלא קראה כלום נראה כמו הצלחה.
+    check: () => {
+      const all = LINE_PAGES.map(read).join("\n");
+      return [`${all.split("דצמבר 2028").length - 1}/${all.includes("יוני 2028") ? "נקרא" : "לא נקרא"}`, "0/נקרא"];
+    },
   },
   // ── פנימי: נגזר מהנתונים ומאומת מול עצמו, בלי מקור חיצוני ──────────
   {
