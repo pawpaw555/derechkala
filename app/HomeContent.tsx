@@ -1123,7 +1123,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
         <h2 style={{ fontSize: 14, color: t.muted, marginBottom: 6, fontWeight: 500, letterSpacing: "0.04em" }}>קווי הרכבת הקלה</h2>
         {[
           { name: "קו אדום", desc: "פתח תקווה — בת ים · 34 תחנות · פעיל", color: "#b04050", href: "/line-red", active: true },
-          { name: "קו ירוק", desc: "הרצליה — ראשון לציון · חלק דרומי צפוי דצמבר 2028", color: "#3a9060", href: "/line-green", active: false },
+          { name: "קו ירוק", desc: "הרצליה — ראשון לציון · חלק דרומי מתוכנן ל-2028", color: "#3a9060", href: "/line-green", active: false },
           { name: "קו סגול", desc: "יהוד — תל אביב · צפוי לפתיחה יוני 2028", color: "#6a52a8", href: "/line-purple", active: false },
         ].map(line => (
           <a key={line.name} href={line.href} className="line-card" style={{
@@ -1188,7 +1188,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
         <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 12, padding: "24px 22px" }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, color: t.text, marginBottom: 16 }}>הרכבת הקלה בגוש דן</h2>
           <p style={{ fontSize: 14, color: t.muted, lineHeight: 1.8, marginBottom: 18 }}>
-            הרכבת הקלה של גוש דן, המכונה דנקל, מחברת את ערי המטרופולין: תל אביב, פתח תקווה, בני ברק, רמת גן, בת ים ויפו. הקו האדום הוא הקו הפעיל היחיד, עם {STATIONS.length} תחנות לאורך {LINE_LENGTH_KM} ק&quot;מ. הקו הירוק והקו הסגול נמצאים בבנייה ומתוכננים לפתיחה ב-2028.
+            הרכבת הקלה של גוש דן, המכונה דנקל, מחברת את ערי המטרופולין: תל אביב, פתח תקווה, בני ברק, רמת גן, בת ים ויפו. הקו האדום הוא הקו הפעיל היחיד, עם {STATIONS.length} תחנות לאורך {LINE_LENGTH_KM} ק&quot;מ. הקו הירוק והקו הסגול נמצאים בבנייה. הקו הסגול והחלק הדרומי של הקו הירוק מתוכננים לפתיחה ב-2028.
           </p>
           <h3 style={{ fontSize: 15, fontWeight: 600, color: t.text, marginBottom: 8 }}>תחנות רכבת קלה בתל אביב</h3>
           <p style={{ fontSize: 14, color: t.muted, lineHeight: 1.8, marginBottom: 18 }}>
@@ -1217,7 +1217,7 @@ export default function HomeContent({ typeBreakdown }: { typeBreakdown: string }
             { q: "כל כמה זמן יש רכבת?", a: `בשעות השיא (${PEAK_LABEL}) רכבת כל ${PEAK_FREQ_MINS} דקות. בשעות הרגילות רכבת כל ${BASE_FREQ_MINS} דקות.` },
             { q: "כמה תחנות יש בקו האדום?", a: `${STATIONS.length} תחנות לאורך ${LINE_LENGTH_KM} ק"מ, מתחנה מרכזית פתח תקווה ועד הקוממיות בבת ים. מתוכן ${typeBreakdown}.` },
             { q: "האם הרכבת הקלה פועלת בשבת?", a: `לא. הרכבת הקלה אינה פועלת בשבת. השירות מתחדש במוצאי שבת מהשעה ${SATURDAY_FIRST}.` },
-            { q: "מתי ייפתחו הקו הירוק והקו הסגול?", a: "הקו הסגול צפוי לפתיחה ביוני 2028. בקו הירוק ייפתח תחילה החלק הדרומי, מראשון לציון עד לוינסקי, בדצמבר 2028 — והקו המלא עד הרצליה צפוי לפעול ב-2030. שני הקווים נמצאים כעת בבנייה." },
+            { q: "מתי ייפתחו הקו הירוק והקו הסגול?", a: "הקו הסגול צפוי לפתיחה ביוני 2028. בקו הירוק ייפתח תחילה החלק הדרומי, מראשון לציון עד לוינסקי. לפי נת\"ע הוא מתוכנן ל-2028, והקו המלא עד הרצליה ל-2030. יש דיווחים על דחייה אפשרית של החלק הדרומי ל-2029. שני הקווים נמצאים כעת בבנייה." },
           ].map(({ q, a }, i) => (
             <details key={i} style={{
               background: t.card, border: `1px solid ${t.border}`,
